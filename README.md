@@ -1,4 +1,4 @@
-# CryptoBench
+﻿# CryptoBench
 
 Banc d'essai de cryptanalyse classique : César, substitution monoalphabétique et Vigenère.
 
@@ -41,9 +41,11 @@ Concevoir un banc d'essai capable d'appliquer, comparer et sélectionner des tec
 ## Statut
 
 - [x] Chiffrements + tests unitaires
-- [x] Attaque brute force sur César
-- [ ] Substitution (analyse fréquentielle, hill climbing)
-- [ ] Vigenère (Kasiski, IoC, analyse par colonnes)
-- [ ] Détecteur d'algorithme
-- [ ] Benchmark et graphiques
+- [x] Attaque brute force sur César (chi² et quadgrammes)
+- [x] Substitution (analyse fréquentielle, hill climbing)
+- [x] Vigenère (Kasiski, IoC, analyse par colonnes, raffinement quadgrammes)
+- [x] Détecteur d'algorithme (matrice de confusion)
+- [x] Benchmark (temps, taux de réussite, qualité du texte)
+- [ ] Graphiques
 - [ ] Challenge final
+- [ ] Rapport, slides, vidéo
