@@ -7,7 +7,7 @@ def caesar_best(cipher: str, model):
     return best_k, model.score(caesar.decrypt(cipher, best_k)) / max(1, len(cipher) - 3)
 
 def detect(cipher: str, models: dict, ioc_threshold: float = 0.055,
-           caesar_threshold: float = -4.0):
+           caesar_threshold: float = -5.5):
     """Retourne (algorithme, langue).
     models = {"FR": LanguageModel, "EN": LanguageModel}.
     caesar_threshold : score moyen par quadgramme au-dessus duquel un décalage
