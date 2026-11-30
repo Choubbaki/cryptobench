@@ -52,3 +52,27 @@ def attack(cipher: str, max_len: int = 20):
     m = best_length(cipher, max_len)
     key = recover_key(cipher, m)
     return key, vigenere.decrypt(cipher, key)
+
+def refine_key(cipher: str, key: str, model) -> str:
+    """Améliore la clé lettre par lettre avec le score quadgrammes du texte entier."""
+    key = list(key)
+    best = model.score(vigenere.decrypt(cipher, "".join(key)))
+    improved = True
+    while improved:
+        improved = False
+        for i in range(len(key)):
+            for c in "ABCDEFGHIJKLMNOPQRSTUVWXYZ":
+                if c == key[i]:
+                    continue
+                old, key[i] = key[i], c
+                s = model.score(vigenere.decrypt(cipher, "".join(key)))
+                if s > best:
+                    best, improved = s, True
+                else:
+                    key[i] = old
+    return "".join(key)
+
+def attack_refined(cipher: str, model, max_len: int = 20):
+    m = best_length(cipher, max_len)
+    key = refine_key(cipher, recover_key(cipher, m), model)
+    return key, vigenere.decrypt(cipher, key)
