@@ -1,31 +1,16 @@
 ﻿# CryptoBench
 
 Banc d'essai de cryptanalyse classique : César, substitution monoalphabétique et Vigenère.
-
-Projet réalisé par Zakaria Hadhoudi et Mohamed Choubbaki (EMSI, 5e année cybersécurité).
-
-## Objectif
-
-Concevoir un banc d'essai capable d'appliquer, comparer et sélectionner des techniques de cryptanalyse adaptées à plusieurs familles de chiffrements classiques.
+Projet de Zakaria Hadhoudi et Mohamed Choubbaki (EMSI, 5e année cybersécurité).
 
 ## Contenu
 
-- **Chiffrements** : César, substitution monoalphabétique, Vigenère
-- **Attaques** : brute force, analyse fréquentielle, Kasiski, indice de coïncidence (IoC)
-- **Métriques** : temps d'exécution, taux de réussite, qualité du texte récupéré
-- **Analyse** : impact de la taille du message, limites de chaque technique
-- **Challenge final** : cryptogrammes inconnus (algorithme non annoncé)
-
-## Structure
-
-    ciphers/     chiffrements et normalisation
-    attacks/     attaques de cryptanalyse
-    analysis/    outils de score (IoC, chi²)
-    bench/       exécution et métriques des benchmarks
-    tests/       tests unitaires
-    data/        corpus, cryptogrammes, challenge
-    notebooks/   expériences
-    report/      rapport LaTeX
+- **Chiffrements** : `ciphers/` (César, substitution, Vigenère)
+- **Attaques** : `attacks/` (brute force chi² et quadgrammes, fréquences, hill climbing, Kasiski, IoC, colonnes, raffinement)
+- **Analyse** : `analysis/` (IoC, chi², modèle de quadgrammes, détecteur d'algorithme)
+- **Benchmark** : `bench/` (temps, taux de réussite, exactitude, graphiques, étude Vigenère)
+- **Challenge** : `challenge.py` (détection de l'algorithme et de la langue, puis attaque)
+- **Notebook** : `notebooks/experiments.ipynb`
 
 ## Installation
 
@@ -33,19 +18,41 @@ Concevoir un banc d'essai capable d'appliquer, comparer et sélectionner des tec
     .venv\Scripts\Activate.ps1
     pip install -r requirements.txt
 
-## Utilisation
+## Corpus (non versionné)
 
-    python -m pytest -q
-    python demo_caesar.py
+Placer deux textes bruts dans `data/corpus/` :
 
-## Statut
+- `calibration/notre_dame_fr.txt` : texte français (archive.org, Notre-Dame de Paris)
+- `test/moby_dick.txt` : texte anglais (Project Gutenberg)
 
-- [x] Chiffrements + tests unitaires
-- [x] Attaque brute force sur César (chi² et quadgrammes)
-- [x] Substitution (analyse fréquentielle, hill climbing)
-- [x] Vigenère (Kasiski, IoC, analyse par colonnes, raffinement quadgrammes)
-- [x] Détecteur d'algorithme (matrice de confusion)
-- [x] Benchmark (temps, taux de réussite, qualité du texte)
-- [ ] Graphiques
-- [ ] Challenge final
-- [ ] Rapport, slides, vidéo
+80 % de chaque texte sert à la calibration, 20 % au test, sans chevauchement.
+
+## Reproduction
+
+    python -m pytest -q                       # tests unitaires
+    python demo_all.py                        # démo des 3 algorithmes
+    python demo_detector.py                   # matrice de confusion du détecteur
+    python -m bench.runner --n 100            # benchmark (results/benchmark.csv)
+    python -m bench.vigenere_study --n 20     # Kasiski vs IoC, longueur de clé
+    python -m bench.plots                     # figures dans report/figures/
+    python challenge.py                       # challenge (fichiers dans data/challenge/)
+
+## Challenge final
+
+Copier les cryptogrammes `.txt` dans `data/challenge/` (supprimer les `exemple_*`), puis lancer
+`python challenge.py`. Résultats dans `results/challenge_results.csv`.
+
+## Résultats principaux (N=100 essais par configuration)
+
+- Détecteur d'algorithme : 99 à 100 % (César, substitution, Vigenère).
+- César : quadgrammes à 100 % dès 50 lettres ; le chi² dépend de la langue (100 % FR, 61 à 85 % EN).
+- Substitution : fréquences seules 0 % ; hill climbing de 16 % (100 lettres) à 98 % (500 lettres) en FR.
+- Vigenère : chi² seul faible sur textes courts ; avec raffinement quadgrammes, 100 % dès 200 lettres en FR et 300 à 500 en EN.
+- Kasiski moins fiable que l'IoC pour estimer la longueur de clé, surtout à 300 lettres.
+
+## Limites
+
+- Un seul livre par langue.
+- Chi² de César calibré sur le français.
+- Kasiski peu fiable sur textes courts et clés longues (voir `results/vigenere_keylen.csv`).
+- Un premier corpus « français » s'est révélé être une traduction anglaise ; corrigé, résultats relancés.
