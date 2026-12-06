@@ -4,7 +4,7 @@ from analysis.ngrams import load_clean, split, LanguageModel
 from analysis.detector import detect, caesar_best
 from ciphers import caesar, substitution, vigenere
 
-BOOKS = {"FR": "data/corpus/calibration/miserables.txt",
+BOOKS = {"FR": "data/corpus/calibration/notre_dame_fr.txt",
          "EN": "data/corpus/test/moby_dick.txt"}
 rng = random.Random(7)
 models, tests = {}, {}

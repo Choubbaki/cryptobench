@@ -7,7 +7,7 @@ from attacks.vigenere_attack import attack_refined
 from attacks.substitution_attack import attack as attack_subst
 
 rng = random.Random(1)
-train, test = split(load_clean("data/corpus/calibration/miserables.txt"))
+train, test = split(load_clean("data/corpus/calibration/notre_dame_fr.txt"))
 model = LanguageModel(train)
 plain = test[1000:1400]
 

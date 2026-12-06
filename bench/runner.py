@@ -9,7 +9,7 @@ from attacks import bruteforce
 from attacks.substitution_attack import freq_init, attack as subst_climb
 from attacks.vigenere_attack import attack as vig_chi2, attack_refined
 
-BOOKS = {"FR": "data/corpus/calibration/miserables.txt",
+BOOKS = {"FR": "data/corpus/calibration/notre_dame_fr.txt",
          "EN": "data/corpus/test/moby_dick.txt"}
 SIZES = [50, 100, 200, 300, 500, 1000]
 

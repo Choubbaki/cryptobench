@@ -4,7 +4,7 @@ from analysis.ngrams import load_clean, split, LanguageModel
 from ciphers import substitution
 from attacks.substitution_attack import attack
 
-BOOKS = {"FR": "data/corpus/calibration/miserables.txt",
+BOOKS = {"FR": "data/corpus/calibration/notre_dame_fr.txt",
          "EN": "data/corpus/test/moby_dick.txt"}
 rng = random.Random(42)
 

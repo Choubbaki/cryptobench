@@ -10,7 +10,7 @@ from attacks import bruteforce
 from attacks.substitution_attack import attack as subst_attack
 from attacks.vigenere_attack import attack_refined
 
-BOOKS = {"FR": "data/corpus/calibration/miserables.txt",
+BOOKS = {"FR": "data/corpus/calibration/notre_dame_fr.txt",
          "EN": "data/corpus/test/moby_dick.txt"}
 CHALLENGE_DIR = pathlib.Path("data/challenge")
 
@@ -30,7 +30,7 @@ def solve(cipher, models, rng):
             k = max(range(26), key=lambda k: model.score(caesar.decrypt(cipher, k)))
             plain = caesar.decrypt(cipher, k)
         elif algo == "substitution":
-            plain = subst_attack(cipher, model, rng=rng)[1]
+            plain = subst_attack(cipher, model, restarts=20, rng=rng)[1]
         else:
             plain = attack_refined(cipher, model)[1]
         score = model.score(plain) / max(1, len(plain) - 3)
