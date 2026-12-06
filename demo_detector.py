@@ -31,7 +31,7 @@ for size in (200, 500, 1000):
                 plain = t[s:s + size]
                 pred, pl = detect(make(algo, plain), models)
                 conf[algo][pred] += 1
-                if pl is not None:
+                if pl is not None and algo == "caesar":
                     lang_tot += 1
                     lang_ok += (pl == lang)
     print(f"\n=== taille {size} (100 essais par algo) ===")
