@@ -1,0 +1,26 @@
+﻿
+=== taille 200 (100 essais par algo) ===
+vrai \ pr├⌐dit         caesar  substitution      vigenere
+caesar                    99             0             1
+substitution               0           100             0
+vigenere                   0             0           100
+Langue correcte (hors Vigen├¿re) : 99/99
+
+=== taille 500 (100 essais par algo) ===
+vrai \ pr├⌐dit         caesar  substitution      vigenere
+caesar                   100             0             0
+substitution               0           100             0
+vigenere                   0             0           100
+Langue correcte (hors Vigen├¿re) : 100/100
+
+=== taille 1000 (100 essais par algo) ===
+vrai \ pr├⌐dit         caesar  substitution      vigenere
+caesar                   100             0             0
+substitution               0           100             0
+vigenere                   0             1            99
+Langue correcte (hors Vigen├¿re) : 100/100
+
+Score moyen du meilleur d├⌐calage C├⌐sar (FR) :
+  caesar        min -4.11 | max -3.84
+  substitution  min -7.44 | max -6.94
+

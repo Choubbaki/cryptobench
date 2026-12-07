@@ -1,0 +1,9 @@
+﻿exemple_1.txt    caesar        FR  score  -3.97  PANDITSURSAROBEBLANCHEPOURLAMASQUERMITDE
+exemple_2.txt    substitution  FR  score  -3.94  NEVITPASBIENCENESTPASQUESONILUNIQUENEUTC
+exemple_3.txt    vigenere      FR  score  -3.88  USENPLUSRAPPROCHEDECETTEMULTITUDEFURIEUS
+exemple_4.txt    caesar        EN  score  -4.13  VOYAGEILLBEGUNILLCONTINUEDLETMESQUARETHE
+exemple_5.txt    substitution  EN  score  -4.24  MARINERSDIDRUNFROMHIMINATERROROFDISMAYCH
+exemple_6.txt    vigenere      EN  score  -4.18  NDEDSOTHATSKYANDAIRSEEMEDVASTOUTBELLYING
+
+R├⌐sultats : results/challenge_results.csv
+

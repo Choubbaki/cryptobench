@@ -1,0 +1,7 @@
+﻿caesar        -> d├⌐tect├⌐ : caesar        | texte r├⌐cup├⌐r├⌐ : 100%
+    SONTRIVIALEQUELEFEURECHAUFFENOSPIEDSOUCUITNOTRESOUPEMAISPARC
+substitution  -> d├⌐tect├⌐ : substitution  | texte r├⌐cup├⌐r├⌐ : 100%
+    SONTRIVIALEQUELEFEURECHAUFFENOSPIEDSOUCUITNOTRESOUPEMAISPARC
+vigenere      -> d├⌐tect├⌐ : vigenere      | texte r├⌐cup├⌐r├⌐ : 100%
+    SONTRIVIALEQUELEFEURECHAUFFENOSPIEDSOUCUITNOTRESOUPEMAISPARC
+
