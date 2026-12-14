@@ -21,3 +21,8 @@ def test_vigenere():
     assert vigenere.encrypt("ATTACKATDAWN", "LEMON") == "LXFOPVEFRNHR"
     key = vigenere.random_key(5, random.Random(1))
     assert vigenere.decrypt(vigenere.encrypt(TEXT, key), key) == TEXT
+
+def test_vigenere_reduces_periodic_keys():
+    assert vigenere.reduce_key("RR") == "R"
+    assert vigenere.reduce_key("ABCABC") == "ABC"
+    assert vigenere.reduce_key("ABACA") == "ABACA"

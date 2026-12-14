@@ -12,21 +12,21 @@ Appliquer, comparer et **sélectionner** des attaques adaptées à plusieurs chi
 ```mermaid
 flowchart LR
     A[Corpus FR / EN] --> B[Chiffrement<br/>César, substitution, Vigenère]
-    B --> C[Détecteur<br/>IoC + score quadgrammes]
-    C --> D[Attaque adaptée]
+    B --> C[Analyse multi-hypothèses<br/>Kasiski, Friedman, IoC, χ², n-grammes]
+    C --> D[Classement et fusion des résultats]
     D --> E[Évaluation<br/>temps, réussite, exactitude]
 ```
 
 | Dossier | Contenu | Dépend de |
 |---|---|---|
 | `ciphers/` | chiffrements, normalisation, génération de clés | n/a |
-| `analysis/` | IoC, chi², modèle de quadgrammes, détecteur | `ciphers` |
+| `analysis/` | IoC, chi², modèles de bigrammes, trigrammes et quadgrammes, détecteur | `ciphers` |
 | `attacks/` | brute force, fréquences, hill climbing, Kasiski, IoC, colonnes, raffinement | `ciphers`, `analysis` |
 | `bench/` | métriques, runner, étude Vigenère, graphiques, génération de ce document | tous |
 | `challenge.py` | pipeline sur cryptogrammes inconnus | tous |
 | `data/` | corpus (non versionné) et fichiers du challenge | n/a |
 | `results/` | CSV de résultats | n/a |
-| `tests/` | tests unitaires | `ciphers` |
+| `tests/` | tests unitaires et non-régression | `analysis`, `attacks`, `ciphers`, interface |
 
 Les dépendances vont dans un seul sens (`bench` → `attacks` → `analysis` → `ciphers`). Toutes les attaques partagent la même signature (cryptogramme, modèle de langue) → texte clair.
 
@@ -50,6 +50,10 @@ Références : ≈ 0,075 (français), ≈ 0,067 (anglais), ≈ 0,038 (aléatoire
 
 **Score par quadgrammes** : $S(T) = \sum_i \log_{10} P(q_i)$, avec $P$ estimée sur le corpus de calibration et un plancher pour les quadgrammes absents. Élevé = texte vraisemblable, y compris sur textes courts.
 
+Le classement de l'interface combine les scores moyens de bigrammes, trigrammes et quadgrammes (poids respectifs 0,2, 0,3 et 0,5) avec une couverture lexicale issue des corpus français et anglais. Les frontières de mots saisies sont privilégiées ; lorsque le texte est groupé artificiellement, une segmentation lexicale pénalisée évite de survaloriser quelques mots isolés. Le score lexical pèse moins lorsque le texte s'allonge.
+
+Une pénalité de complexité dépend du modèle et du nombre de lettres observées par caractère de clé Vigenère, afin de limiter le surapprentissage sur les messages courts. Un mot probable ne contribue qu'en présence d'une corroboration lexicale ; il ne suffit pas à confirmer un résultat. Le score combiné sert à classer les hypothèses, pas à exprimer une probabilité, et les critères d'abstention restent appliqués.
+
 ## 4. Attaques implémentées
 
 | Chiffrement | Attaque | Principe |
@@ -63,12 +67,18 @@ Références : ≈ 0,075 (français), ≈ 0,067 (anglais), ≈ 0,038 (aléatoire
 | Vigenère | Colonnes + χ² | chaque colonne est un César |
 | Vigenère | Raffinement | pour chaque lettre de clé, on garde la valeur qui maximise $S$ du texte entier |
 
-## 5. Détecteur d'algorithme
+## 5. Détecteur et classement des hypothèses
 
-1. IoC < 0,055 → **Vigenère**.
-2. Sinon, meilleur décalage César ; score moyen par quadgramme > −5,5 → **César**, sinon **substitution**.
+L'interface compare le texte inchangé et les meilleurs candidats César, substitution et Vigenère, pour chacune des langues disponibles. La détection ne repose pas sur le seul IoC :
 
-Le seuil −5,5 est placé entre les plages mesurées : [−4,11 ; −3,84] pour César, [−7,44 ; −6,94] pour la substitution. La langue est choisie **après** l'attaque, par le meilleur score du texte récupéré.
+- Pour Vigenère, Kasiski, Friedman, l'IoC moyen des colonnes et le khi-deux par colonne proposent et évaluent les longueurs de clé.
+- Les déchiffrements sont classés avec les scores linguistiques de bigrammes, trigrammes et quadgrammes.
+- Le score lexical bilingue, dérivé des corpus, complète les n-grammes ; une pénalité de complexité adaptée à la longueur des messages limite le surapprentissage des clés longues.
+- Un mot probable n'est valorisé que s'il est corroboré par la qualité lexicale du texte obtenu. La présence d'un mot isolé ne confirme pas le chiffrement.
+- Les clés Vigenère périodiques sont réduites à leur période minimale ; une clé réduite à une lettre est classée comme César.
+- Les hypothèses produisant le même texte clair sont fusionnées avant le calcul de la marge de confiance.
+
+L'interface affiche jusqu'à trois hypothèses distinctes. Elle indique **« Chiffrement indéterminé »** si le message est inférieur à 50 lettres, si le meilleur score reste sous −4,5 ou si la marge entre les deux meilleures hypothèses distinctes est inférieure à 0,12. Si le texte inchangé est le meilleur candidat et atteint le seuil de qualité −4,5 avec au moins 50 lettres, le résultat est **« Texte clair — aucun chiffrement détecté »**. Ces seuils ne remplacent pas l'analyse statistique des messages courts : ils signalent son incertitude.
 
 ## 6. Protocole expérimental
 
@@ -93,8 +103,8 @@ python -m bench.vigenere_study --n 20       # Kasiski contre IoC
 
 ### 8.1 Tests unitaires
 ```text
-....                                                                     [100%]
-4 passed in 0.08s
+.........................                                              [100%]
+25 passed
 ```
 
 ### 8.2 Démonstration des trois algorithmes

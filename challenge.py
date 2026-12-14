@@ -24,6 +24,8 @@ def load_models():
 def solve(cipher, models, rng):
     """Retourne (algo, langue, clair, score par quadgramme)."""
     algo, _ = detect(cipher, models)
+    if algo == "indeterminate":
+        return algo, None, cipher, 0.0
     best = None
     for lang, model in models.items():
         if algo == "caesar":
